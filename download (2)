@@ -1,0 +1,42 @@
+import { Navigation } from "@/components/Navigation";
+import { ProductionTable } from "@/components/ProductionTable";
+import { useProductionData } from "@/hooks/useProductionData";
+import { Loader2 } from "lucide-react";
+import { useLang } from "@/hooks/useLang";
+
+const Production = () => {
+  const { entries, setEntries, loading, saving, saveEntries } = useProductionData();
+  const { t, dir } = useLang();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen">
+        <Navigation />
+        <div className="flex h-[60vh] items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      <Navigation />
+      <main className="container space-y-4 px-4 py-6">
+        <div dir={dir}>
+          <h1 className="text-2xl font-bold">{t("prod.title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("prod.subtitle")}</p>
+        </div>
+        <ProductionTable entries={entries} onChange={setEntries} onSave={saveEntries} saving={saving} />
+        <div className="flex items-center gap-4 rounded-lg border bg-muted/50 p-3 text-sm" dir={dir}>
+          <span className="font-semibold">{t("prod.summary")}:</span>
+          <span>{t("prod.totalLoomsLabel")}: {entries.reduce((s, e) => s + e.running_looms + e.stock_looms, 0)}</span>
+          <span>{t("prod.runningLabel")}: {entries.reduce((s, e) => s + e.running_looms, 0)}</span>
+          <span>{t("prod.todayTotalMtrs")}: {entries.reduce((s, e) => s + Number(e.today_mtrs), 0).toLocaleString()}</span>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default Production;
